@@ -1,0 +1,344 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'isaniul999@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidFlowerType(t) {
+      return t in [
+        'sunflower',
+        'red_rose',
+        'pink_rose',
+        'tulip',
+        'daisy',
+        'lavender',
+        'cherry_blossom',
+        'hibiscus',
+        'marigold',
+        'white_lily'
+      ];
+    }
+
+    function isValidFlower(data) {
+      return data.keys().hasAll([
+        'id',
+        'name',
+        'flowerType',
+        'positionX',
+        'positionY',
+        'positionZ',
+        'scale',
+        'albumId',
+        'description',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'name',
+        'flowerType',
+        'positionX',
+        'positionY',
+        'positionZ',
+        'rotationY',
+        'scale',
+        'albumId',
+        'description',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.flowerType is string && isValidFlowerType(data.flowerType) &&
+      data.positionX is number && data.positionX >= -60 && data.positionX <= 60 &&
+      data.positionY is number && data.positionY >= -5 && data.positionY <= 15 &&
+      data.positionZ is number && data.positionZ >= -60 && data.positionZ <= 60 &&
+      (!('rotationY' in data) || (data.rotationY is number && data.rotationY >= -6.3 && data.rotationY <= 6.3)) &&
+      data.scale is number && data.scale >= 0.4 && data.scale <= 3.0 &&
+      isValidId(data.albumId) &&
+      data.description is string && data.description.size() <= 400 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAlbum(data) {
+      return data.keys().hasAll([
+        'id',
+        'title',
+        'description',
+        'flowerId',
+        'coverImage',
+        'displayOrder',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'title',
+        'description',
+        'flowerId',
+        'coverImage',
+        'displayOrder',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+      data.description is string && data.description.size() <= 500 &&
+      data.flowerId is string && data.flowerId.size() <= 128 &&
+      data.coverImage is string && data.coverImage.size() <= 800000 &&
+      data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 10000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll([
+        'id',
+        'albumId',
+        'imageUrl',
+        'caption',
+        'story',
+        'memoryDate',
+        'displayOrder',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'albumId',
+        'imageUrl',
+        'caption',
+        'story',
+        'memoryDate',
+        'displayOrder',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.albumId) &&
+      data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 800000 &&
+      data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 160 &&
+      data.story is string && data.story.size() <= 600 &&
+      data.memoryDate is string && data.memoryDate.size() <= 40 &&
+      data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 10000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidComment(data) {
+      return data.keys().hasAll([
+        'id',
+        'photoId',
+        'albumId',
+        'authorUid',
+        'authorName',
+        'text',
+        'createdAtText',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'photoId',
+        'albumId',
+        'authorUid',
+        'authorName',
+        'text',
+        'createdAtText',
+        'createdAt'
+      ]) &&
+      isValidId(data.id) &&
+      isValidId(data.photoId) &&
+      isValidId(data.albumId) &&
+      isValidId(data.authorUid) &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+      data.text is string && data.text.size() >= 1 && data.text.size() <= 400 &&
+      data.createdAtText is string && data.createdAtText.size() >= 1 && data.createdAtText.size() <= 40 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.role in ['visitor', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.createdAt is timestamp;
+    }
+
+    // Public garden flowers (verified signed-in users can plant & customize)
+    match /flowers/{flowerId} {
+      allow get: if isValidId(flowerId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(flowerId) &&
+        isValidFlower(incoming()) &&
+        incoming().id == flowerId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/albums/$(incoming().albumId));
+      allow update: if isVerifiedUser() &&
+        isValidId(flowerId) &&
+        isValidFlower(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'flowerType',
+          'positionX',
+          'positionY',
+          'positionZ',
+          'rotationY',
+          'scale',
+          'albumId',
+          'description',
+          'updatedAt'
+        ]) &&
+        exists(/databases/$(database)/documents/albums/$(incoming().albumId));
+      allow delete: if isVerifiedUser() && isValidId(flowerId);
+    }
+
+    // Public memory albums (independent per flower)
+    match /albums/{albumId} {
+      allow get: if isValidId(albumId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(albumId) &&
+        isValidAlbum(incoming()) &&
+        incoming().id == albumId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(albumId) &&
+        isValidAlbum(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'flowerId',
+          'coverImage',
+          'displayOrder',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(albumId);
+    }
+
+    // Public memory photos inside albums
+    match /photos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(photoId) &&
+        isValidPhoto(incoming()) &&
+        incoming().id == photoId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/albums/$(incoming().albumId));
+      allow update: if isVerifiedUser() &&
+        isValidId(photoId) &&
+        isValidPhoto(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'albumId',
+          'imageUrl',
+          'caption',
+          'story',
+          'memoryDate',
+          'displayOrder',
+          'updatedAt'
+        ]) &&
+        exists(/databases/$(database)/documents/albums/$(incoming().albumId));
+      allow delete: if isVerifiedUser() && isValidId(photoId);
+    }
+
+    // Comments on memory photographs
+    match /comments/{commentId} {
+      allow get: if isValidId(commentId);
+      allow list: if true;
+      allow create: if isVerifiedUser() &&
+        isValidId(commentId) &&
+        isValidComment(incoming()) &&
+        incoming().id == commentId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/albums/$(incoming().albumId));
+      allow delete: if isVerifiedUser() &&
+        isValidId(commentId) &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    // Private user profiles (PII protected)
+    match /profiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().email == request.auth.token.email &&
+        (isAdmin() || (isOwner(userId) && incoming().role == 'visitor'));
+      allow update: if isAdmin() &&
+        isValidId(userId) &&
+        isValidProfile(incoming(), userId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'email']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Trusted admin registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(userId) && isValidAdminDoc(incoming(), userId);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+  }
+}

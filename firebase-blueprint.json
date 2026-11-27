@@ -1,0 +1,286 @@
+{
+  "entities": {
+    "Flower": {
+      "title": "Flower",
+      "description": "An interactive 3D flower planted in the Eternal Bloom garden and linked to a memory album.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "flowerType": {
+          "type": "string",
+          "enum": [
+            "sunflower",
+            "red_rose",
+            "pink_rose",
+            "tulip",
+            "daisy",
+            "lavender",
+            "cherry_blossom",
+            "hibiscus",
+            "marigold",
+            "white_lily"
+          ]
+        },
+        "positionX": { "type": "number" },
+        "positionY": { "type": "number" },
+        "positionZ": { "type": "number" },
+        "rotationY": { "type": "number" },
+        "scale": { "type": "number" },
+        "albumId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "flowerType",
+        "positionX",
+        "positionY",
+        "positionZ",
+        "scale",
+        "albumId",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Album": {
+      "title": "Album",
+      "description": "A romantic memory album associated with one or more flowers in the garden.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "flowerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 800000
+        },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "flowerId",
+        "coverImage",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Photo": {
+      "title": "Photo",
+      "description": "An individual Polaroid memory card inside an album.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "albumId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800000
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "story": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "memoryDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "displayOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "albumId",
+        "imageUrl",
+        "caption",
+        "story",
+        "memoryDate",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PhotoComment": {
+      "title": "PhotoComment",
+      "description": "A romantic note or comment left by a visitor on a specific memory photograph.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "photoId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "albumId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "createdAtText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "photoId",
+        "albumId",
+        "authorUid",
+        "authorName",
+        "text",
+        "createdAtText",
+        "createdAt"
+      ]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "Authenticated user profile with role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["visitor", "admin"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted admin allowlist entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/flowers/{flowerId}": {
+      "schema": { "$ref": "#/entities/Flower" },
+      "description": "Interactive 3D flowers placed throughout the romantic garden."
+    },
+    "/albums/{albumId}": {
+      "schema": { "$ref": "#/entities/Album" },
+      "description": "Photo albums linked to garden flowers."
+    },
+    "/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/Photo" },
+      "description": "Ordered memory photographs belonging to albums."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PhotoComment" },
+      "description": "Comments posted on individual memory photographs."
+    },
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/Profile" },
+      "description": "Private user profiles isolated by user ID."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted admin UID registry."
+    }
+  }
+}

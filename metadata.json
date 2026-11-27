@@ -1,0 +1,6 @@
+{
+  "name": "Eternal Bloom – A Garden of Memories",
+  "description": "An interactive 3D romantic flower garden where every bloom holds a curated Polaroid memory album, set around a fairytale golden-hour cottage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
